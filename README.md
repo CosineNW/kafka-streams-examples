@@ -372,6 +372,75 @@ $ mvn package # Packages the application examples into a standalone jar
 ```
 
 
+<a name="local-development"/>
+
+# Local Development
+
+This section summarizes a minimal workflow to build, test, and run examples locally during development.
+
+## Prerequisites
+
+- Java 17 (see the Java 17 section above for IDE setup)
+- Maven 3.8+
+- Docker (optional, for running Kafka and Schema Registry via docker-compose)
+
+## Start local Kafka (optional via docker-compose)
+
+This repository includes a `docker-compose.yml`. If you prefer to run Kafka and Schema Registry locally without installing Confluent Platform, you can use:
+
+```shell
+# From the repository root
+$ docker-compose up -d
+
+# Verify containers
+$ docker-compose ps
+
+# Tear down when done
+$ docker-compose down -v
+```
+
+By default the examples assume Kafka is reachable at `localhost:9092` (`bootstrap.servers`) and Schema Registry at `http://localhost:8081`.
+
+## Build and test
+
+```shell
+# Generate sources and compile
+$ mvn -DskipTests=true compile
+
+# Run unit and integration tests (embedded Kafka where applicable)
+$ mvn test
+
+# Package a standalone jar for running examples
+$ mvn clean package
+# -> target/kafka-streams-examples-8.2.0-0-standalone.jar
+```
+
+## Run an example
+
+With services running (either via docker-compose or a local Confluent Platform install), run any example:
+
+```shell
+# Example: WordCountLambdaExample
+$ java -cp target/kafka-streams-examples-8.2.0-0-standalone.jar \
+  io.confluent.examples.streams.WordCountLambdaExample
+```
+
+Produce input to the example’s input topic and consume from the output topic using Kafka CLI tools from your environment or from within the Docker containers. Refer to the example’s JavaDoc for topic names and instructions.
+
+To enable log4j2 while running:
+
+```shell
+$ java -cp target/kafka-streams-examples-8.2.0-0-standalone.jar \
+  -Dlog4j2.configurationFile=src/main/resources/log4j2.yaml \
+  io.confluent.examples.streams.WordCountLambdaExample
+```
+
+## Troubleshooting
+
+- If your IDE reports missing classes, run `mvn -DskipTests=true compile` to generate Avro classes.
+- Ensure your `bootstrap.servers` points to the correct Kafka address (default `localhost:9092`).
+- If using docker-compose, make sure ports are not already in use and containers are healthy (`docker-compose ps`).
+
 <a name="version-compatibility"/>
 
 # Version Compatibility Matrix
